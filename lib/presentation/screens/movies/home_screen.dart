@@ -1,3 +1,4 @@
+import 'package:cinemapedia/config/constants/environment.dart';
 import 'package:flutter/material.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -13,7 +14,9 @@ class HomeScreen extends StatelessWidget {
         title: const Text('Home Main'),
       ),
 
-      body: const Placeholder(),
+      body: Center(
+        child: Text(Environment.theMoviedbKEy),
+      ),
     );
   }
 }

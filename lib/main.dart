@@ -1,8 +1,18 @@
-import 'package:cinemapedia/config/router/app_router.dart';
-import 'package:cinemapedia/config/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
-void main() {
+import 'package:cinemapedia/config/router/app_router.dart';
+// Importacion del "dotenv"
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
+import 'package:cinemapedia/config/theme/app_theme.dart';
+
+
+// Convertirmos nuestro main principal en un future, para poder usar nuestro ".env"
+// donde esta el key de nuestra api, tambien tenemos que importarlo
+Future<void> main() async {
+
+  await dotenv.load(fileName: '.env');
+
   runApp(const MainApp());
 }
 
