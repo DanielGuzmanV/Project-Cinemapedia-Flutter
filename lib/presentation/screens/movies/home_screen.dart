@@ -14,8 +14,8 @@ class HomeScreen extends StatelessWidget {
         title: const Text('Home Main'),
       ),
 
-      body: Center(
-        child: Text(Environment.theMoviedbKEy),
+      body: const Center(
+        child:  Text("Hello world")
       ),
     );
   }
