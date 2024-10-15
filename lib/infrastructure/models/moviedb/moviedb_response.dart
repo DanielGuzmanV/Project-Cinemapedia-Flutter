@@ -1,8 +1,7 @@
 import 'package:cinemapedia/infrastructure/models/moviedb/movie_moviedb.dart';
 
-// Copiamos el codigo JSON de quicktype 
+// Copiamos el codigo JSON de quicktype
 class MovieDbResponse {
-  
   final Dates? dates;
   final int page;
   final List<MovieMovieDB> results;
@@ -19,10 +18,11 @@ class MovieDbResponse {
 
   factory MovieDbResponse.fromJson(Map<String, dynamic> json) =>
       MovieDbResponse(
-        dates: json["dates"] ? Dates.fromJson(json["dates"]) : null,
+        // se corrigion el json["dates"] por un != null
+        dates: json["dates"] != null ? Dates.fromJson(json["dates"]) : null,
         page: json["page"],
-        results:
-            List<MovieMovieDB>.from(json["results"].map((x) => MovieMovieDB.fromJson(x))),
+        results: List<MovieMovieDB>.from(
+            json["results"].map((x) => MovieMovieDB.fromJson(x))),
         totalPages: json["total_pages"],
         totalResults: json["total_results"],
       );
@@ -58,5 +58,5 @@ class Dates {
       };
 }
 
-// la clase Result ell cambiomos el nombre a "MovieMovieDB" 
+// la clase Result ell cambiomos el nombre a "MovieMovieDB"
 // y lo movemo al archivo "movie_moviedb.dart"
