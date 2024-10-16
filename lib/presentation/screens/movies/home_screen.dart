@@ -1,8 +1,7 @@
-import 'package:cinemapedia/config/constants/environment.dart';
-import 'package:cinemapedia/presentation/providers/movies/movies_providers.dart';
 import 'package:cinemapedia/presentation/widgets/widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:cinemapedia/presentation/providers/providers.dart';
 
 class HomeScreen extends StatelessWidget {
   static const String name = 'home-screen';
@@ -11,9 +10,12 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      
-        body: const _HomeView());
+    return const Scaffold(
+      body: _HomeView(),
+
+      // Este sera nuestra barra de navegacion
+      bottomNavigationBar: CustomBottomNavigation(),
+    );
   }
 }
 
@@ -42,18 +44,31 @@ class _HomeViewState extends ConsumerState<_HomeView> {
 
   @override
   Widget build(BuildContext context) {
-    final nowPlayingMovies = ref.watch(nowPlayingMoviesProvider);
+
+    // llamamos la nuevo provider que creamos, similar al que comentamos
+    final slideShowMovies = ref.watch(moviesSlideshowProvider);
+
+    // final nowPlayingMovies = ref.watch(nowPlayingMoviesProvider);
 
     // if (nowPlayingMovies.length == 0) return CircularProgressIndicator();
 
     return Column(
       children: [
 
+        const CustomAppbar(),
 
-        CustomAppbar(),
+        MoviesSlideshow(
+          movies: slideShowMovies,
+        )
+        
+      ],
+    );
+  }
+}
 
+/*
 
-        Expanded(
+Expanded(
           child: ListView.builder(
               itemCount: nowPlayingMovies.length,
               itemBuilder: (context, idx) {
@@ -62,9 +77,17 @@ class _HomeViewState extends ConsumerState<_HomeView> {
                   title: Text(movie.title),
                 );
               }),
-        ),
-        
-      ],
-    );
-  }
-}
+),
+
+ */
+
+
+
+
+
+
+
+
+
+
+
