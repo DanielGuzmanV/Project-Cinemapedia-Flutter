@@ -24,7 +24,7 @@ class MovieMapper {
 
     // Configuramos el "posterPath"
     posterPath: (moviedb.posterPath != '')
-    ? 'https://image.tmdb.org/t/p/w500${moviedb.backdropPath}'
+    ? 'https://image.tmdb.org/t/p/w500${moviedb.posterPath}'
     : 'no-poster', 
     releaseDate: moviedb.releaseDate, 
     title: moviedb.title, 

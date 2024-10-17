@@ -1,0 +1,196 @@
+import 'package:animate_do/animate_do.dart';
+import 'package:cinemapedia/config/helpers/human_formats.dart';
+import 'package:cinemapedia/domain/entities/movie.dart';
+import 'package:flutter/material.dart';
+
+// lo convertimos en un "StatefulWidget"
+class MovieHorizontalListview extends StatefulWidget {
+
+  final List<Movie> movies;
+  final String? title;
+  final String? subTitle;
+  final VoidCallback? loadNextPage;
+  
+  const MovieHorizontalListview({
+    super.key, 
+    required this.movies, 
+    this.title, 
+    this.subTitle, 
+    this.loadNextPage});
+
+  @override
+  State<MovieHorizontalListview> createState() => _MovieHorizontalListviewState();
+}
+
+class _MovieHorizontalListviewState extends State<MovieHorizontalListview> {
+  
+  // Con esto podremos realizar el scroll infinito
+  final scrollController = ScrollController();
+
+  // Siempre que usemos el "initState" con el "Listener" agregamos el "dispose"
+  @override
+  void initState() {
+    super.initState();
+
+    // Empezamos usando el scrollController donde aqui ya haremos la funcion
+    // para el scroll infinito
+    scrollController.addListener(() {
+      if(widget.loadNextPage == null) return;
+
+      if((scrollController.position.pixels + 200) >= scrollController.position.maxScrollExtent) {
+        widget.loadNextPage!();
+      }
+
+    });
+  }
+
+  @override
+  void dispose() {
+    scrollController.dispose();
+    super.dispose();
+  }
+  
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 350,
+      child: Column(
+        children: [
+
+          if(widget.title != null || widget.subTitle != null)
+          _Title(title: widget.title, subTitle: widget.subTitle,),
+
+          Expanded(
+
+            child: ListView.builder(
+
+              controller: scrollController,
+
+              itemCount: widget.movies.length,
+              // investigar que es el "Axis.horizontal"
+              scrollDirection: Axis.horizontal,
+              // investigar que es el "BouncingScrollPhysics"
+              physics: const BouncingScrollPhysics(),
+              itemBuilder: (context, idx) {
+                return _Slide(movie: widget.movies[idx]);
+              },
+            )
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Slide extends StatelessWidget {
+
+  final Movie movie;
+  const _Slide({required this.movie});
+
+  @override
+  Widget build(BuildContext context) {
+
+    final textStyle = Theme.of(context).textTheme;
+
+    return Container(
+
+      margin: const EdgeInsets.symmetric(horizontal: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+
+          // * Estos son los posters
+          SizedBox(
+            width: 150,
+            height: 220,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: Image.network(
+                movie.posterPath,
+                fit: BoxFit.cover,
+                width: 150,
+                height: 220,
+                loadingBuilder: (context, child, loadingProgress) {
+                  if(loadingProgress != null) {
+                    return const Padding(
+                      padding: EdgeInsets.all(8.0),
+                      child: Center(child: const CircularProgressIndicator(strokeWidth: 2,)),
+                    );
+                  }
+                  return FadeIn(child: child);
+                },
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 5,),
+
+          // * Esto sera el titulo
+          SizedBox(
+
+            width: 150,
+            child: Text(
+              movie.title,
+              maxLines: 2,
+              style: textStyle.titleSmall,
+            ),
+
+          ),
+
+          // * Calificacion, raiting
+          SizedBox(
+            width: 150,
+            child: Row(
+              children: [
+                Icon(Icons.star_half_outlined, color: Colors.yellow.shade800,),
+                const SizedBox(width: 3,),
+                Text('${movie.voteAverage}', style: textStyle.bodyMedium?.copyWith(color: Colors.yellow.shade800),),
+                const Spacer(),
+                Text(HumanFormats.number(movie.popularity), style: textStyle.bodySmall,)
+              ],
+            ),
+          )
+        ],
+      ),
+    );
+  }
+}
+
+class _Title extends StatelessWidget {
+
+  final String? title;
+  final String? subTitle;
+
+  const _Title({
+    this.title, 
+    this.subTitle
+  });
+
+  @override
+  Widget build(BuildContext context) {
+
+    final titleStyle = Theme.of(context).textTheme.titleLarge;
+
+    return Container(
+      padding: const EdgeInsets.only(top: 10),
+      margin: const EdgeInsets.symmetric(horizontal: 20),
+      child: Row(
+        children: [
+
+          if(title != null)
+            Text(title!, style: titleStyle, ),
+          
+          const Spacer(),
+
+          if(subTitle != null)
+            FilledButton.tonal(
+              style: const ButtonStyle(visualDensity: VisualDensity.compact),
+              onPressed: () {}, 
+              child: Text(subTitle!)
+            ),
+        ],
+      ),
+
+    );
+  }
+}

@@ -30,7 +30,11 @@ class MoviedbDatasource extends MoviesDatasource {
     // Realizamos la implementacion de "getNowPlaying" 
     // donde pondremos la ruta en el http que "/movie/now_playing"
     // Ahora debemos convertir esta data 
-    final response = await dio.get('/movie/now_playing');
+    final response = await dio.get('/movie/now_playing',
+      queryParameters: {
+        'page': page
+      }
+    );
 
     final movieDBResponse = MovieDbResponse.fromJson(response.data);
     

@@ -48,7 +48,7 @@ class _HomeViewState extends ConsumerState<_HomeView> {
     // llamamos la nuevo provider que creamos, similar al que comentamos
     final slideShowMovies = ref.watch(moviesSlideshowProvider);
 
-    // final nowPlayingMovies = ref.watch(nowPlayingMoviesProvider);
+    final nowPlayingMovies = ref.watch(nowPlayingMoviesProvider);
 
     // if (nowPlayingMovies.length == 0) return CircularProgressIndicator();
 
@@ -57,9 +57,18 @@ class _HomeViewState extends ConsumerState<_HomeView> {
 
         const CustomAppbar(),
 
-        MoviesSlideshow(
-          movies: slideShowMovies,
-        )
+        MoviesSlideshow(movies: slideShowMovies,),
+        MovieHorizontalListview(
+          movies: nowPlayingMovies,
+          title: 'En cines',
+          subTitle: 'Lunes 20',
+
+          // El "read" se usa en funciones o "callbacks"
+          loadNextPage: () {
+            // El scroll es infinito pero las peliculas son repetidas, ajustaremos eso
+            ref.read(nowPlayingMoviesProvider.notifier).loadNextPage();
+          },
+        ),
         
       ],
     );
