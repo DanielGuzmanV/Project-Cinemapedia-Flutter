@@ -20,6 +20,26 @@ class MoviedbDatasource extends MoviesDatasource {
 
   ));
 
+  // Con esto vamos a optimizar y evitar repetir el codigo
+  List<Movie> _jsonToMovies(Map<String, dynamic> json) {
+
+    final movieDBResponse = MovieDbResponse.fromJson(json);
+
+    // Este es nuestro listado de movies
+    final List<Movie> movies = movieDBResponse.results
+
+        // Este "where" nos servira para rendisar peliculas donde el poster no existe
+        .where((moviedb) => moviedb.posterPath != 'no-poster')
+        .map(
+            // donde lo vamos a mapear
+            ((moviedb) => MovieMapper.movieDBToEntity(moviedb)))
+        .toList();
+
+    return movies;
+    
+  }
+
+
   // Implementamos lo que el "datasource" nos pida
   // Es una forma para obtener las peliculas que estan en el cine
   @override
@@ -36,18 +56,49 @@ class MoviedbDatasource extends MoviesDatasource {
       }
     );
 
-    final movieDBResponse = MovieDbResponse.fromJson(response.data);
-    
-    // Este es nuestro listado de movies
-    final List<Movie> movies = movieDBResponse.results
-    
-    // Este "where" nos servira para rendisar peliculas donde el poster no existe
-    .where((moviedb) => moviedb.posterPath != 'no-poster')
-    .map(
-      // donde lo vamos a mapear
-      ((moviedb) => MovieMapper.movieDBToEntity(moviedb))
-    ).toList(); 
+    return _jsonToMovies(response.data);
 
-    return movies;
   }
+  
+  // Con este resolvemos el erro por agregar el getPopular
+  @override
+  Future<List<Movie>> getPopular({int page = 1}) async {
+  
+  final response = await dio.get('/movie/popular',
+      queryParameters: {
+        'page': page
+      }
+    );
+
+    return _jsonToMovies(response.data);
+  }
+  
+  
+  @override
+  Future<List<Movie>> getUpcoming({int page = 1}) async {
+  
+  final response = await dio.get('/movie/upcoming',
+      queryParameters: {
+        'page': page
+      }
+    );
+
+    return _jsonToMovies(response.data);
+  
+  }
+  
+  @override
+  Future<List<Movie>> getTopRated({int page = 1}) async {
+  
+    final response = await dio.get('/movie/top_rated',
+      queryParameters: {
+        'page': page
+      }
+    );
+
+    return _jsonToMovies(response.data);
+
+  }
+  
 }
+

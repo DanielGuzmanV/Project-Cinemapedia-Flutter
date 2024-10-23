@@ -72,7 +72,7 @@ class _MovieHorizontalListviewState extends State<MovieHorizontalListview> {
               // investigar que es el "BouncingScrollPhysics"
               physics: const BouncingScrollPhysics(),
               itemBuilder: (context, idx) {
-                return _Slide(movie: widget.movies[idx]);
+                return FadeInRight(child: _Slide(movie: widget.movies[idx]));
               },
             )
           ),
