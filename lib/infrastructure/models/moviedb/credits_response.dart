@@ -1,4 +1,4 @@
-
+// clase 1
 class CreditsResponse {
   final int id;
   final List<Cast> cast;
@@ -10,6 +10,7 @@ class CreditsResponse {
     required this.crew,
   });
 
+  ////////////////////////////////////////////////////////////////////////
   factory CreditsResponse.fromJson(Map<String, dynamic> json) =>
       CreditsResponse(
         id: json["id"],
@@ -24,6 +25,7 @@ class CreditsResponse {
       };
 }
 
+// clase 2
 class Cast {
   final bool adult;
   final int gender;
