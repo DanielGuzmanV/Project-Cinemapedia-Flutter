@@ -40,4 +40,10 @@ class MovieRepositoryImpl extends MoviesRepositorie {
     return datasource.getUpcoming(page: page);
 
   }
+  
+  // Esto manda la informacion de la pelicula
+  @override
+  Future<Movie> getMovieById(String id) {
+    return datasource.getMovieById(id);
+  }
 }

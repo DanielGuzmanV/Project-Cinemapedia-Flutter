@@ -2,6 +2,7 @@ import 'package:animate_do/animate_do.dart';
 import 'package:cinemapedia/config/helpers/human_formats.dart';
 import 'package:cinemapedia/domain/entities/movie.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 // lo convertimos en un "StatefulWidget"
 class MovieHorizontalListview extends StatefulWidget {
@@ -99,7 +100,7 @@ class _Slide extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
 
-          // * Estos son los posters
+          // * Estos son los posters o imagenes
           SizedBox(
             width: 150,
             height: 220,
@@ -117,7 +118,12 @@ class _Slide extends StatelessWidget {
                       child: Center(child: const CircularProgressIndicator(strokeWidth: 2,)),
                     );
                   }
-                  return FadeIn(child: child);
+
+                  // Modificamos el return para el goRouter
+                  return GestureDetector(
+                    onTap: () => context.push('/movie/${movie.id}'),
+                    child: FadeIn(child: child),
+                  );
                 },
               ),
             ),

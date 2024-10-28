@@ -13,4 +13,7 @@ abstract class MoviesDatasource {
 
   Future<List<Movie>> getTopRated({int page = 1});
 
+  // No realizamos la implementacion, simplemente definimos como va a lucir
+  Future<Movie> getMovieById( String id );
+
 }

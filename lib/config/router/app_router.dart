@@ -5,13 +5,23 @@ final appRouter = GoRouter(
   initialLocation: '/',
   routes: [
     GoRoute(
-      
       path: '/',
       name: HomeScreen.name,
       builder: (context, state) => const HomeScreen(),
-      // investigar sobre el Deep Linking
 
-    )
+      // con esto podremos volver a la pantalla principal
+      // aunque hagamos un refresh de la app
+      routes: [
+        GoRoute(
+          path: 'movie/:id',
+          name: MovieScreen.name,
+          builder: (context, state) {
+            final movieId = state.pathParameters['id'] ?? 'no-id';
+
+            return MovieScreen(movieId: movieId);
+          },
+        ),
+      ]
+    ),
   ]
-
 );
