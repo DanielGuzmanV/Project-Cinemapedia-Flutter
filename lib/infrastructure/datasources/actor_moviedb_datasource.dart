@@ -10,11 +10,12 @@ import 'package:dio/dio.dart';
 class ActorMoviedbDatasource extends ActorsDatasource {
   
   final dio = Dio(BaseOptions(
-      baseUrl: 'https://api.themoviedb.org/3',
-      queryParameters: {
-        'api_key': Environment.theMoviedbKEy,
-        'language': 'es-MX'
-  }));
+    baseUrl: 'https://api.themoviedb.org/3',
+    queryParameters: {
+      'api_key': Environment.theMoviedbKEy,
+      'language': 'es-MX'
+    }
+  ));
   
   @override
   Future<List<Actor>> getActorsByMovie(String movieId) async {

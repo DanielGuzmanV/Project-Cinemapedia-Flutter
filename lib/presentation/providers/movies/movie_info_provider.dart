@@ -28,7 +28,6 @@ class MovieMapNotifier extends StateNotifier <Map<String, Movie>> {
   // Aqui se guarda en un cache en memoria
   Future<void> loadMovie ( String movieId ) async {
     if( state[movieId] != null ) return;
-    print('realizando peticion http');
     // Aqui vamos a pedir la pelicula
     final movie = await getMovie(movieId);
 
