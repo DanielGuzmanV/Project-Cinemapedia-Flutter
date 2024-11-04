@@ -16,4 +16,7 @@ abstract class MoviesRepositorie {
 
   Future<Movie> getMovieById(String id);
 
+  // busqueda
+  Future<List<Movie>> searchMovies(String query);
+
 }

@@ -16,4 +16,7 @@ abstract class MoviesDatasource {
   // No realizamos la implementacion, simplemente definimos como va a lucir
   Future<Movie> getMovieById( String id );
 
+  // busqueda
+  Future<List<Movie>> searchMovies (String query);
+
 }
