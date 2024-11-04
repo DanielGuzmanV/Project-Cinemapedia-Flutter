@@ -24,10 +24,13 @@ class MovieMapper {
     popularity: moviedb.popularity,
 
     // Configuramos el "posterPath"
+    // Corregimos un error
     posterPath: (moviedb.posterPath != '')
     ? 'https://image.tmdb.org/t/p/w500${moviedb.posterPath}'
-    : 'no-poster', 
-    releaseDate: moviedb.releaseDate, 
+    : 'https://cdn.movieguide.org/wp-content/uploads/2021/09/Poster-Not-Available.jpg', 
+
+    // TODO: se corrigio el error de "releaseDate"
+    releaseDate: moviedb.releaseDate != null ? moviedb.releaseDate! : DateTime.now(), 
     title: moviedb.title, 
     video: moviedb.video, 
     voteAverage: moviedb.voteAverage, 
