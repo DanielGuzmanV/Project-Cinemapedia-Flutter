@@ -18,12 +18,18 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
   StreamController <List<Movie>> debouncedMovies = StreamController.broadcast();
   Timer? _debounceTimer;
 
-  
+  // Constructor de nuestra clase
   SearchMovieDelegate ({
     required this.searchMovies
   });
 
-  
+  // Esto nos permitira cerrar el "stream" definitivamente
+  // lo llamamos cuando ya no usamos el delegate
+  void clearStreams() {
+    debouncedMovies.close();
+  }
+
+  // Con esta funcion podremos buscar las peliculas sin realizar muchas peticiones http
   void _onQueryChanged( String query) { 
 
     print('Query string cambio');
@@ -32,9 +38,15 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
     if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();
 
     // Aqui realizamos la peticion http
-    _debounceTimer = Timer(const Duration(milliseconds: 500), () {
+    _debounceTimer = Timer(const Duration(milliseconds: 500), () async {
 
-      // TODO: Buscar peliculas y emitir al stream que es el "StreamController"
+      if(query.isEmpty) {
+        debouncedMovies.add([]);
+        return;
+      }
+
+      final movies = await searchMovies(query);
+      debouncedMovies.add(movies);
 
     });
 
@@ -65,7 +77,12 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
   @override
   Widget? buildLeading(BuildContext context) {
     return IconButton(
-      onPressed: () => close(context, null), 
+      onPressed: () {
+
+        // Llamamos al "clearStreams" en el "Leading"
+        clearStreams();
+        close(context, null);
+      },
       icon: const Icon(Icons.arrow_back_ios_new_rounded)
     );
   }
@@ -87,6 +104,7 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
 
     // Esto realiza las peticiones "http"
     return StreamBuilder(
+
       // future: searchMovies(query), 
       stream: debouncedMovies.stream,
       builder: (context, snapshot) {
@@ -102,7 +120,13 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
             // Llamamos a la clase privada de "_MovieItem"
             return _MovieItem(
               movie: movie,
-              onMovieSelected: close,
+
+              // Tambien llamamos aqui al "clearStreams"
+              // Pero tendriamos un error que tenemos que resolver
+              onMovieSelected: (context, movie) {
+                clearStreams();
+                close(context, movie);
+              },
             );
 
             // return ListTile(title: Text(movie.title));
@@ -113,7 +137,7 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
   }
 }
 
-// Clase privada para poner img y description
+// Clase privada para poner img y description que tiene dos parametros
 class _MovieItem extends StatelessWidget {
 
   final Movie movie;
@@ -135,6 +159,7 @@ class _MovieItem extends StatelessWidget {
     // Con esto podremos seleccionar a la pelicula
     return GestureDetector(
       onTap: () {
+        // con esto seleccionamos a la pelicula pero no entramos
         onMovieSelected(context, movie);
       },
 
