@@ -1,4 +1,5 @@
 import 'package:cinemapedia/config/router/app_router.dart';
+import 'package:cinemapedia/presentation/providers/providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -38,16 +39,25 @@ class CustomAppbar extends ConsumerWidget {
               IconButton(onPressed: () {
 
                 final movieRepository = ref.read(movieRepositoryProvider);
+                // Con esto podremos "guardar" lo que buscamos
+                final searchQuery = ref.read(searchQueryProvider);
 
                 showSearch<Movie?>(
+                  query: searchQuery,
                   context: context, 
                   // El delegate es el encargado de trabajar en la busqueda
                   // llamamos a esa clase en el archivo "search_movie_delegate.dart"
                   delegate: SearchMovieDelegate(
                     // Tambien podemos hacerlo de otra manera
                     // searchMovies: (query) => movieRepository.searchMovies(query)
-                    searchMovies: movieRepository.searchMovies,
+                    //TODO: actualizamos para el llamado para que "guarde" la busqueda
+                    // searchMovies: movieRepository.searchMovies,
+                    searchMovies: (query) {
+                      ref.read(searchQueryProvider.notifier).update((state) => query,);
+                      return movieRepository.searchMovies(query);
+                    },
                   )
+
                 ).then((movie) {
                   if(movie == null )return;
                   // Con esto entramos a la pelicula
