@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:animate_do/animate_do.dart';
 import 'package:cinemapedia/config/helpers/human_formats.dart';
 import 'package:flutter/material.dart';
@@ -11,12 +13,34 @@ typedef SearchMoviesCallback = Future<List<Movie>> Function( String query );
 class SearchMovieDelegate extends SearchDelegate<Movie?> {
 
   final SearchMoviesCallback searchMovies;
+
+  // Le indicamos que tipo de dato es:
+  StreamController <List<Movie>> debouncedMovies = StreamController.broadcast();
+  Timer? _debounceTimer;
+
   
   SearchMovieDelegate ({
     required this.searchMovies
   });
 
   
+  void _onQueryChanged( String query) { 
+
+    print('Query string cambio');
+
+    // Esto nos servirar para cancelarlo
+    if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();
+
+    // Aqui realizamos la peticion http
+    _debounceTimer = Timer(const Duration(milliseconds: 500), () {
+
+      // TODO: Buscar peliculas y emitir al stream que es el "StreamController"
+
+    });
+
+  }
+
+
   // Se cambion el texto del buscador
   @override
   String get searchFieldLabel => 'Buscar pelicula';
@@ -57,9 +81,14 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
   @override
   Widget buildSuggestions(BuildContext context) {
 
+    // Esto siempre se estara llamando o emitiendo cuando se toque una tecla
+    _onQueryChanged(query);
+
+
     // Esto realiza las peticiones "http"
-    return FutureBuilder(
-      future: searchMovies(query), 
+    return StreamBuilder(
+      // future: searchMovies(query), 
+      stream: debouncedMovies.stream,
       builder: (context, snapshot) {
         
         // regresara una lista vacia
