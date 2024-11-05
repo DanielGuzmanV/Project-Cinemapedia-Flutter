@@ -1,8 +1,11 @@
+import 'package:cinemapedia/config/router/app_router.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:cinemapedia/domain/entities/movie.dart';
 import 'package:cinemapedia/presentation/delegates/search_movie_delegate.dart';
 import 'package:cinemapedia/presentation/providers/movies/movies_repository_provider.dart';
+import 'package:go_router/go_router.dart';
 
 
 class CustomAppbar extends ConsumerWidget {
@@ -36,17 +39,24 @@ class CustomAppbar extends ConsumerWidget {
 
                 final movieRepository = ref.read(movieRepositoryProvider);
 
-                showSearch(
+                showSearch<Movie?>(
                   context: context, 
                   // El delegate es el encargado de trabajar en la busqueda
+                  // llamamos a esa clase en el archivo "search_movie_delegate.dart"
                   delegate: SearchMovieDelegate(
                     // Tambien podemos hacerlo de otra manera
                     // searchMovies: (query) => movieRepository.searchMovies(query)
                     searchMovies: movieRepository.searchMovies,
                   )
-                );
+                ).then((movie) {
+                  if(movie == null )return;
+
+                  context.push('/movie/${movie.id}');
+                });
               }, 
-                icon: const Icon(Icons.search)
+
+                icon: const Icon(Icons.search),
+
               ),
       
       

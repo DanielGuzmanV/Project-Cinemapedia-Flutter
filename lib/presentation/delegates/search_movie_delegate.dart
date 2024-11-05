@@ -21,7 +21,7 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
   @override
   String get searchFieldLabel => 'Buscar pelicula';
   
-  
+  // TODO: override de Actions
   @override
   List<Widget>? buildActions(BuildContext context) {
     return [
@@ -36,6 +36,7 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
     ];
   }
 
+  // TODO: override de Leading
   // Se agrego el icono para volver atras
   @override
   Widget? buildLeading(BuildContext context) {
@@ -45,14 +46,18 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
     );
   }
 
+  // TODO: override de Results
   @override
   Widget buildResults(BuildContext context) {
     return const Text('buildResults');
 
   }
 
+  // TODO: override de Suggestions
   @override
   Widget buildSuggestions(BuildContext context) {
+
+    // Esto realiza las peticiones "http"
     return FutureBuilder(
       future: searchMovies(query), 
       builder: (context, snapshot) {
@@ -64,6 +69,8 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
           itemCount: movies.length,
           itemBuilder: (context, idx) {
             final movie = movies[idx];
+
+            // Llamamos a la clase privada de "_MovieItem"
             return _MovieItem(
               movie: movie,
               onMovieSelected: close,
@@ -77,6 +84,7 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
   }
 }
 
+// Clase privada para poner img y description
 class _MovieItem extends StatelessWidget {
 
   final Movie movie;
@@ -95,8 +103,8 @@ class _MovieItem extends StatelessWidget {
     final textStyle = Theme.of(context).textTheme;
     final varSize = MediaQuery.of(context).size;
 
+    // Con esto podremos seleccionar a la pelicula
     return GestureDetector(
-
       onTap: () {
         onMovieSelected(context, movie);
       },
