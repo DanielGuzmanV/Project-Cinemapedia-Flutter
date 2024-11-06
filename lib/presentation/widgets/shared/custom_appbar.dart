@@ -38,7 +38,12 @@ class CustomAppbar extends ConsumerWidget {
       
               IconButton(onPressed: () {
 
-                final movieRepository = ref.read(movieRepositoryProvider);
+                // Comentamos el moviesRepository porque usaremos otro
+                // final movieRepository = ref.read(movieRepositoryProvider);
+                
+                // Esta seran la lista de peliculas previamente buscadas
+                final searchedMovies = ref.read( searchedMoviesProvider );
+                
                 // Con esto podremos "guardar" lo que buscamos
                 final searchQuery = ref.read(searchQueryProvider);
 
@@ -47,15 +52,22 @@ class CustomAppbar extends ConsumerWidget {
                   context: context, 
                   // El delegate es el encargado de trabajar en la busqueda
                   // llamamos a esa clase en el archivo "search_movie_delegate.dart"
+
                   delegate: SearchMovieDelegate(
+
+                    initialMovies: searchedMovies,
+
                     // Tambien podemos hacerlo de otra manera
                     // searchMovies: (query) => movieRepository.searchMovies(query)
                     //TODO: actualizamos para el llamado para que "guarde" la busqueda
                     // searchMovies: movieRepository.searchMovies,
-                    searchMovies: (query) {
-                      ref.read(searchQueryProvider.notifier).update((state) => query,);
-                      return movieRepository.searchMovies(query);
-                    },
+                    searchMovies: ref.read(searchedMoviesProvider.notifier).searchMoviesByQuery
+
+                      // Usaremos otra funcion de busqueda 
+                      // (query) {
+                      // ref.read(searchQueryProvider.notifier).update((state) => query,);
+                      // return movieRepository.searchMovies(query);
+                      // },
                   )
 
                 ).then((movie) {

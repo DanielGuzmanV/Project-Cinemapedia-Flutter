@@ -5,23 +5,27 @@ import 'package:cinemapedia/config/helpers/human_formats.dart';
 import 'package:flutter/material.dart';
 import 'package:cinemapedia/domain/entities/movie.dart';
 
-
-typedef SearchMoviesCallback = Future<List<Movie>> Function( String query );
-
+typedef SearchMoviesCallback = Future<List<Movie>> Function(String query);
 
 // agregamos los 4 override
 class SearchMovieDelegate extends SearchDelegate<Movie?> {
-
   final SearchMoviesCallback searchMovies;
+  List<Movie> initialMovies;
 
   // Le indicamos que tipo de dato es:
-  StreamController <List<Movie>> debouncedMovies = StreamController.broadcast();
+  StreamController<List<Movie>> debouncedMovies = StreamController.broadcast();
+  StreamController<bool> isLoadingStream = StreamController.broadcast();
+  
   Timer? _debounceTimer;
 
   // Constructor de nuestra clase
-  SearchMovieDelegate ({
-    required this.searchMovies
-  });
+  SearchMovieDelegate({
+    required this.searchMovies,
+    required this.initialMovies,
+  }): super(
+    searchFieldLabel: 'Buscar peliculas',
+    textInputAction: TextInputAction.done
+    );
 
   // Esto nos permitira cerrar el "stream" definitivamente
   // lo llamamos cuando ya no usamos el delegate
@@ -30,85 +34,42 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
   }
 
   // Con esta funcion podremos buscar las peliculas sin realizar muchas peticiones http
-  void _onQueryChanged( String query) { 
+  void _onQueryChanged(String query) {
 
-    print('Query string cambio');
+    // con esto va a girar
+    isLoadingStream.add(true);
 
     // Esto nos servirar para cancelarlo
     if (_debounceTimer?.isActive ?? false) _debounceTimer!.cancel();
 
     // Aqui realizamos la peticion http
     _debounceTimer = Timer(const Duration(milliseconds: 500), () async {
-
-      if(query.isEmpty) {
-        debouncedMovies.add([]);
-        return;
-      }
+      // if(query.isEmpty) {
+      //   debouncedMovies.add([]);
+      //   return;
+      // }
 
       final movies = await searchMovies(query);
+
+      // con esto evitamos la doble peticion http:
+      initialMovies = movies;
       debouncedMovies.add(movies);
 
+      // con esto se detendra el giro
+      isLoadingStream.add(false);
+
     });
-
   }
 
-
-  // Se cambion el texto del buscador
-  @override
-  String get searchFieldLabel => 'Buscar pelicula';
-  
-  // TODO: override de Actions
-  @override
-  List<Widget>? buildActions(BuildContext context) {
-    return [
-      
-      FadeIn(
-        animate: query.isNotEmpty,
-        child: IconButton(
-          onPressed: () => query = '', 
-          icon: const Icon(Icons.clear)
-        ),
-      )
-    ];
-  }
-
-  // TODO: override de Leading
-  // Se agrego el icono para volver atras
-  @override
-  Widget? buildLeading(BuildContext context) {
-    return IconButton(
-      onPressed: () {
-
-        // Llamamos al "clearStreams" en el "Leading"
-        clearStreams();
-        close(context, null);
-      },
-      icon: const Icon(Icons.arrow_back_ios_new_rounded)
-    );
-  }
-
-  // TODO: override de Results
-  @override
-  Widget buildResults(BuildContext context) {
-    return const Text('buildResults');
-
-  }
-
-  // TODO: override de Suggestions
-  @override
-  Widget buildSuggestions(BuildContext context) {
-
-    // Esto siempre se estara llamando o emitiendo cuando se toque una tecla
-    _onQueryChanged(query);
-
-
+  Widget buildResultsAndSuggestions () {
+    
     // Esto realiza las peticiones "http"
     return StreamBuilder(
+      initialData: initialMovies,
 
-      // future: searchMovies(query), 
+      // future: searchMovies(query),
       stream: debouncedMovies.stream,
       builder: (context, snapshot) {
-        
         // regresara una lista vacia
         final movies = snapshot.data ?? [];
 
@@ -134,25 +95,99 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
         );
       },
     );
+
+  }
+
+  // Se cambion el texto del buscador
+  // @override
+  // String get searchFieldLabel => 'Buscar pelicula';
+
+  // TODO: override de Actions
+  @override
+  List<Widget>? buildActions(BuildContext context) {
+    return [
+
+      StreamBuilder(
+        initialData: false,
+        stream: isLoadingStream.stream, 
+        builder: (context, snapshot) {
+          if(snapshot.data ?? false) {
+            
+            return SpinPerfect(
+              duration: const Duration(seconds: 1),
+              spins: 10,
+              infinite: true,
+              child: IconButton(
+                onPressed: () => query = '', 
+                icon: const Icon(Icons.refresh_rounded)
+              ),
+            );
+
+          }
+
+            return FadeIn(
+              animate: query.isNotEmpty,
+              child: IconButton(
+                onPressed: () => query = '', 
+                icon: const Icon(Icons.clear)
+              ),
+            );
+
+        }
+
+      ),
+      
+      
+      
+      
+
+    ];
+  }
+
+  // TODO: override de Leading
+  // Se agrego el icono para volver atras
+  @override
+  Widget? buildLeading(BuildContext context) {
+    return IconButton(
+        onPressed: () {
+          // Llamamos al "clearStreams" en el "Leading"
+          clearStreams();
+          close(context, null);
+        },
+        icon: const Icon(Icons.arrow_back_ios_new_rounded));
+  }
+
+  // TODO: override de Results
+  @override
+  Widget buildResults(BuildContext context) {
+
+    return buildResultsAndSuggestions();
+  }
+
+  // TODO: override de Suggestions
+  @override
+  Widget buildSuggestions(BuildContext context) {
+    // Esto siempre se estara llamando o emitiendo cuando se toque una tecla
+    _onQueryChanged(query);
+
+    return buildResultsAndSuggestions();
   }
 }
 
 // Clase privada para poner img y description que tiene dos parametros
 class _MovieItem extends StatelessWidget {
-
   final Movie movie;
 
   // Con esto podremos seleccionar la pelicula
   final Function onMovieSelected;
 
   const _MovieItem({
-    required this.movie, 
+    required this.movie,
     required this.onMovieSelected,
   });
 
   @override
   Widget build(BuildContext context) {
-
     final textStyle = Theme.of(context).textTheme;
     final varSize = MediaQuery.of(context).size;
 
@@ -162,12 +197,10 @@ class _MovieItem extends StatelessWidget {
         // con esto seleccionamos a la pelicula pero no entramos
         onMovieSelected(context, movie);
       },
-
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         child: Row(
           children: [
-      
             // Image
             SizedBox(
               width: varSize.width * 0.2,
@@ -175,52 +208,47 @@ class _MovieItem extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
                 child: Image.network(
                   movie.posterPath,
-                  loadingBuilder: (context, child, loadingProgress) => FadeIn(child: child),
+                  loadingBuilder: (context, child, loadingProgress) =>
+                      FadeIn(child: child),
                 ),
               ),
             ),
-      
-            const SizedBox(width: 10,),
-      
+
+            const SizedBox(
+              width: 10,
+            ),
+
             // Description
             SizedBox(
               width: varSize.width * 0.7,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(movie.title, style: textStyle.titleMedium,),
-      
+                  Text(
+                    movie.title,
+                    style: textStyle.titleMedium,
+                  ),
                   (movie.overview.length > 100)
-                  ? Text('${movie.overview.substring(0,100)}...')
-                  : Text(movie.overview),
-      
+                      ? Text('${movie.overview.substring(0, 100)}...')
+                      : Text(movie.overview),
                   Row(
                     children: [
-                      Icon(Icons.star_half_rounded, color: Colors.yellow.shade800),
-      
+                      Icon(Icons.star_half_rounded,
+                          color: Colors.yellow.shade800),
                       const SizedBox(width: 5),
-      
                       Text(
                         HumanFormats.number(movie.voteAverage, 1),
-                        style: textStyle.bodyMedium!.copyWith(color: Colors.yellow.shade900),
+                        style: textStyle.bodyMedium!
+                            .copyWith(color: Colors.yellow.shade900),
                       )
                     ],
                   )
-      
                 ],
               ),
-      
             )
-      
-      
           ],
         ),
       ),
     );
   }
 }
-
-
-
-
-
