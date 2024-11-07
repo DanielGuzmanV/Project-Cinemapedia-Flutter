@@ -53,7 +53,9 @@ class SearchMovieDelegate extends SearchDelegate<Movie?> {
 
       // con esto evitamos la doble peticion http:
       initialMovies = movies;
-      debouncedMovies.add(movies);
+
+      // Se soluciono el error cuando se borraba el texto y se salia rapido del search 
+      if(!debouncedMovies.isClosed) debouncedMovies.add(movies);
 
       // con esto se detendra el giro
       isLoadingStream.add(false);
