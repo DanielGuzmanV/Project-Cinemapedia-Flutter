@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+// Este es el loader
 class FullScreenLoader extends StatelessWidget {
   const FullScreenLoader({super.key});
 
