@@ -119,9 +119,9 @@ class _Slide extends StatelessWidget {
                     );
                   }
 
-                  // Modificamos el return para el goRouter
+                  // TODO: Modificamos el return para el goRouter, ahora para el nuevo
                   return GestureDetector(
-                    onTap: () => context.push('/movie/${movie.id}'),
+                    onTap: () => context.push('/home/0/movie/${movie.id}'),
                     child: FadeIn(child: child),
                   );
                 },
