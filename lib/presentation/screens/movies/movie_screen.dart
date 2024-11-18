@@ -237,6 +237,20 @@ class _CustomSliverAppBar extends StatelessWidget {
       backgroundColor: Colors.black,
       expandedHeight: size.height * 0.7,
       foregroundColor: Colors.white,
+
+      // TODO: Boton para seleccionar una pelicula favorita
+      actions: [
+        IconButton(
+          onPressed: () {
+
+          }, 
+          
+          icon: const Icon(Icons.favorite_border)
+
+          // icon: const Icon(Icons.favorite_rounded, color: Colors.red),
+        )
+      ],
+
       flexibleSpace: FlexibleSpaceBar(
         titlePadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
         // title: Text(
@@ -260,47 +274,84 @@ class _CustomSliverAppBar extends StatelessWidget {
               ),
             ),
 
+            // Gradiente en la parte superior derecha
+            const _CustomGradient(
+              // Con esto agregamos realmente el gradiente
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+              stops: [0.0, 0.2], 
+              color: [
+                Colors.black87,
+                Colors.transparent,
+              ]
+            ),
+
             // Gradiente en la parte inferior
-            const SizedBox.expand(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: [0.7, 1.0],
-
-                    colors: [
-                      Colors.transparent,
-                      Colors.black87,
-                    ]
-                  )
-                )
-              ),
+            const _CustomGradient(
+              // Con esto agregamos realmente el gradiente
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              stops: [0.8, 1.0], 
+              color: [
+                Colors.transparent,
+                Colors.black54
+              ]
             ),
 
-            // Gradiente en la parte superior
-            const SizedBox.expand(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-
-                    begin: Alignment.topLeft,
-                    stops: [0.0, 0.2],
-
-                    colors: [
-                      Colors.black87,
-                      Colors.transparent,
-                    ]
-                  )
-                )
-              ),
-            ),
-
+            // Gradiente en la parte superior izquierda
+            const _CustomGradient(
+              begin: Alignment.topLeft,
+              stops: [0.0, 0.2], 
+              color: [
+                Colors.black87,
+                Colors.transparent
+              ]
+            )
+            
           ],
         ),
       ),
 
     );
+  }
+}
+
+
+class _CustomGradient extends StatelessWidget {
+
+  final AlignmentGeometry begin;
+  final AlignmentGeometry end;
+  final List<double> stops;
+  final List<Color> color;
+
+
+  const _CustomGradient({
+
+    this.begin = Alignment.centerLeft,
+    this.end = Alignment.centerRight,
+    required this.stops,
+    required this.color,
+
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.expand(
+      
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+
+            // Con esto agregamos realmente el gradiente
+            begin: begin,
+            end: end,
+            stops: stops,
+
+            colors: color
+          )
+        )
+      ),
+    );
+  
   }
 }
