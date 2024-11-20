@@ -33,6 +33,7 @@ class IsarDatasource extends LocalStorageDatasource {
   // ---> Los 'override' de la clase: <--- \\
   
   // Verificamos si la pelicula existe por el ID:
+  // osea verificar si esta en favoritos
   @override
   Future<bool> isMovieFavorite(int movieId) async {
     final isar = await db;
@@ -48,7 +49,7 @@ class IsarDatasource extends LocalStorageDatasource {
   
   // ------------------------------------------------------------
   
-  // Override para saber si esta en favoritos o no
+  // Override para saber si esta en favoritos o no y cambiarlo
   @override
   Future<void> toggleFavorite(Movie movie) async {
     final isar = await db;
@@ -62,9 +63,9 @@ class IsarDatasource extends LocalStorageDatasource {
 
     // Aqui verificamos si esta o no:
     if(favoriteMovie != null) {
-      // Si no esta se borramos
+      // Si no esta lo borramos
       isar.writeTxnSync(() => isar.movies.deleteSync( favoriteMovie.isarId! ));
-
+      return;
     }
     // Si esta lo insertamos
     isar.writeTxnSync(() => isar.movies.putSync(movie));

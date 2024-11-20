@@ -72,8 +72,9 @@ class CustomAppbar extends ConsumerWidget {
 
                 ).then((movie) {
                   if(movie == null )return;
-                  // Con esto entramos a la pelicula
-                  context.push('/movie/${movie.id}');
+
+                  // Con esto entramos a la pelicula cuando realizamos la busqueda
+                  context.push('/home/0/movie/${movie.id}');
                 });
               }, 
 
